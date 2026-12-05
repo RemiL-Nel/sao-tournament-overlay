@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SAO Overlay</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1l7 7-7 7-7-7z' fill='%23f5a623'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/SAOUITT-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/SAOUITT-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/SAOWelcomeTT-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/SAOWelcomeTT-Bold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="assets/sao.css">
+  <link rel="stylesheet" href="assets/overlay.css">
+</head>
+<body>
+  <!-- Icônes SVG réutilisables -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></g></symbol>
+      <symbol id="i-party" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 2.9-5.5 6.5-5.5s6.5 2 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14.6c2.6 0 4.5 1.6 4.5 4.4"/></g></symbol>
+      <symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 22s7-6.6 7-12a7 7 0 1 0-14 0c0 5.4 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></g></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></g></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></g></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></g></symbol>
+      <symbol id="i-sword" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 3.5 10 14l-2-2L18.5 1.5z" transform="translate(0 2)"/><path d="M6 13l5 5M8.5 15.5 4 20M3 19l2 2"/></g></symbol>
+      <symbol id="i-trophy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 3.5h9v5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.5H4.5a3 3 0 0 0 3.2 4.2M16.5 5.5h3a3 3 0 0 1-3.2 4.2M12 13v4M8 20.5h8M9.5 17h5"/></g></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 10.5v7"/><circle cx="12" cy="6.5" r=".6" fill="currentColor"/></g></symbol>
+      <symbol id="i-warn" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v9"/><circle cx="12" cy="18.5" r=".6" fill="currentColor"/></g></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5l2.7 6.2 6.8.6-5.2 4.5 1.6 6.7L12 17l-5.9 3.5 1.6-6.7L2.5 9.3l6.8-.6z"/></symbol>
+      <symbol id="i-crown" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 8.5l4.6 4.2L12 5l4.4 7.7L21 8.5 19.2 18H4.8z"/><path d="M5 21h14"/></g></symbol>
+      <symbol id="i-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></g></symbol>
+    </defs>
+  </svg>
+
+  <div id="stage">
+    <!-- Décor des écrans plein écran -->
+    <div id="bg">
+      <div class="bg-sky"></div>
+      <div class="bg-rays"></div>
+      <div class="bg-hexgrid"></div>
+      <div class="bg-hexwave" id="hexwave"></div>
+      <div class="bg-horizon"></div>
+      <canvas id="particles" width="1920" height="1080"></canvas>
+      <div class="bg-vignette"></div>
+    </div>
+
+    <!-- ================= SCÈNE : EN JEU ================= -->
+    <section class="scene" id="scene-game" data-scene="game">
+      <div class="hud" id="hud">
+        <div class="hud-in">
+          <div class="plate left" id="plate1">
+            <div class="plate-shape"><div class="plate-in">
+              <span class="crystal p1"><i></i></span>
+              <span class="plate-name" data-t="p1.name"></span>
+            </div></div>
+            <div class="pips" id="pips1"></div>
+          </div>
+
+          <div class="scorebox" id="scorebox">
+            <div class="sb-event"><svg><use href="#i-crown"/></svg><span data-t="event.name"></span></div>
+            <div class="sb-scores">
+              <span class="sb-score" id="sc1">0</span>
+              <span class="sb-sep"><i class="sao-diamond"></i></span>
+              <span class="sb-score" id="sc2">0</span>
+            </div>
+            <div class="sb-round"><span data-t="event.round"></span><i></i><span data-t="event.format"></span></div>
+          </div>
+
+          <div class="plate right" id="plate2">
+            <div class="plate-shape"><div class="plate-in">
+              <span class="crystal p2"><i></i></span>
+              <span class="plate-name" data-t="p2.name"></span>
+            </div></div>
+            <div class="pips" id="pips2"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="party" id="party">
+        <div class="party-head"><svg><use href="#i-mic"/></svg><span>CASTERS</span></div>
+        <div class="party-list" id="partyList"></div>
+      </div>
+    </section>
+
+    <!-- ================= SCÈNE : COMMENCE BIENTÔT ================= -->
+    <section class="scene full" id="scene-starting" data-scene="starting">
+      <div class="st-left">
+        <div class="kicker anim" style="--d:.1s"><i class="sao-diamond"></i> <span data-t="event.floor"></span></div>
+        <div class="st-event anim" style="--d:.2s" data-t="event.name"></div>
+        <div class="st-sub anim" style="--d:.3s" data-t="event.subtitle"></div>
+
+        <h1 class="st-title anim" style="--d:.45s" data-t="screens.startingTitle"></h1>
+        <p class="st-text anim" style="--d:.6s" data-t="screens.startingText"></p>
+
+        <div class="sao-window timer-win anim-unfold" style="--d:.8s">
+          <div class="sao-window__head" data-t="timer.label"></div>
+          <div class="sao-window__body">
+            <div class="timer-digits" data-timer>--:--</div>
+            <div class="timer-bar"><i data-timer-bar></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="st-menu">
+        <div class="orbs" id="orbs">
+          <div class="sao-orb"><svg><use href="#i-user"/></svg></div>
+          <div class="sao-orb"><svg><use href="#i-party"/></svg></div>
+          <div class="sao-orb active"><svg><use href="#i-sword"/></svg></div>
+          <div class="sao-orb"><svg><use href="#i-map"/></svg></div>
+          <div class="sao-orb"><svg><use href="#i-gear"/></svg></div>
+        </div>
+        <div class="menu-panel anim-slide" style="--d:1s">
+          <div class="menu-panel__head"><svg><use href="#i-sword"/></svg> PROGRAMME</div>
+          <div class="sao-list" id="scheduleList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCÈNE : PAUSE ================= -->
+    <section class="scene full" id="scene-brb" data-scene="brb">
+      <div class="brb-band top"><div class="band-track" data-band></div></div>
+      <div class="brb-center">
+        <div class="brb-kicker anim" style="--d:.15s"><span class="warn-hex"><svg><use href="#i-warn"/></svg></span> ANNONCE SYSTÈME</div>
+        <h1 class="brb-title anim" style="--d:.3s" data-t="screens.brbTitle"></h1>
+        <p class="brb-text anim" style="--d:.45s" data-t="screens.brbText"></p>
+        <div class="brb-timer anim" style="--d:.6s" id="brbTimer">Retour dans <b data-timer>--:--</b></div>
+      </div>
+      <div class="brb-band bottom"><div class="band-track" data-band></div></div>
+    </section>
+
+    <!-- ================= SCÈNE : DUEL (VERSUS) ================= -->
+    <section class="scene" id="scene-versus" data-scene="versus">
+      <div class="vs-dim"></div>
+      <div class="vs-side left">
+        <div class="cursor-crystal p1"><i></i></div>
+        <div class="vs-name" data-t="p1.name"></div>
+        <div class="vs-line"></div>
+      </div>
+      <div class="vs-side right">
+        <div class="cursor-crystal p2"><i></i></div>
+        <div class="vs-name" data-t="p2.name"></div>
+        <div class="vs-line"></div>
+      </div>
+
+      <div class="vs-center">
+        <div class="sao-window duel-win" id="duelWin">
+          <div class="sao-window__head">DEMANDE DE DUEL</div>
+          <div class="sao-window__body">
+            <p class="duel-line"><b data-t="p1.name"></b> vous défie en duel.</p>
+            <p class="duel-mode">Mode : <span data-t="event.round"></span> · <span data-t="event.format"></span></p>
+          </div>
+          <div class="sao-window__foot"><span class="sao-round ok" id="duelOk"></span><span class="sao-round no"></span></div>
+        </div>
+        <div class="duel-burst" id="duelBurst">
+          <div class="duel-text">DUEL</div>
+          <div class="duel-info"><span data-t="event.round"></span> <i class="sao-diamond"></i> <span data-t="event.format"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCÈNE : BRACKET ================= -->
+    <section class="scene full" id="scene-bracket" data-scene="bracket">
+      <div class="br-head anim" style="--d:.1s">
+        <div class="kicker"><i class="sao-diamond"></i> <span data-t="event.name"></span></div>
+        <h1 class="br-title" data-t="bracket.title"></h1>
+      </div>
+      <div class="br-board" id="bracketBoard">
+        <svg class="br-lines" id="bracketLines" width="1920" height="1080"></svg>
+      </div>
+    </section>
+
+    <!-- ================= SCÈNE : VAINQUEUR ================= -->
+    <section class="scene full" id="scene-winner" data-scene="winner">
+      <div class="win-wrap">
+        <div class="win-kicker anim" style="--d:.2s"><i class="sao-diamond"></i> <span data-t="event.name"></span> <i class="sao-diamond"></i></div>
+        <div class="win-congrats anim-pop" style="--d:.4s">CONGRATULATIONS!</div>
+        <div class="win-name anim" style="--d:.8s" id="winName"></div>
+        <div class="win-sub anim" style="--d:1s" data-t="winner.subtitle"></div>
+        <div class="sao-window win-reward anim-unfold" style="--d:1.4s">
+          <div class="sao-window__head">RÉCOMPENSE OBTENUE</div>
+          <div class="sao-window__body">
+            <div class="reward-row"><span class="reward-icon"><svg><use href="#i-crown"/></svg></span><span>Titre : <b data-t="winner.subtitle"></b></span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SCÈNE : FIN ================= -->
+    <section class="scene full" id="scene-end" data-scene="end">
+      <div class="end-wrap">
+        <div class="kicker anim" style="--d:.1s"><i class="sao-diamond"></i> <span data-t="event.name"></span></div>
+        <h1 class="end-title anim" style="--d:.25s" data-t="screens.endTitle"></h1>
+        <p class="end-text anim" style="--d:.4s" data-t="screens.endText"></p>
+        <div class="sao-window logout-win anim-unfold" style="--d:.8s">
+          <div class="sao-window__head">LOG OUT</div>
+          <div class="sao-window__body"><p>Voulez-vous vraiment vous déconnecter ?</p></div>
+          <div class="sao-window__foot"><span class="sao-round ok pulse"></span><span class="sao-round no"></span></div>
+        </div>
+        <div class="end-socials anim" style="--d:1.1s" data-t="screens.socials"></div>
+      </div>
+    </section>
+
+    <!-- Cadre caméra : l'intérieur reste transparent, la source caméra OBS se place dessous -->
+    <div class="camframe" id="camframe">
+      <div class="cam-box">
+        <div class="cam-test"><svg><use href="#i-cam"/></svg><span>ZONE CAMÉRA</span><em id="camDims"></em></div>
+        <i class="cc tl"></i><i class="cc tr"></i><i class="cc bl"></i><i class="cc br"></i>
+      </div>
+      <div class="cam-tab">
+        <span class="cam-ico"><svg><use href="#i-cam"/></svg></span>
+        <span class="cam-name" data-t="cam.label"></span>
+        <span class="cam-live"><i></i>LIVE</span>
+      </div>
+    </div>
+
+    <!-- Calques globaux -->
+    <div class="ticker" id="ticker">
+      <div class="ticker-label"><i class="sao-diamond"></i> INFO</div>
+      <div class="ticker-viewport"><div class="ticker-track" id="tickerTrack"></div></div>
+    </div>
+    <div id="toasts"></div>
+    <div id="alerts"></div>
+    <div id="transition"></div>
+  </div>
+
+  <script src="assets/default-state.js"></script>
+  <script src="assets/common.js"></script>
+  <script src="assets/sync.js"></script>
+  <script src="assets/sfx.js"></script>
+  <script src="assets/overlay.js"></script>
+</body>
+</html>

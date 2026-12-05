@@ -1,0 +1,188 @@
+/* ==========================================================================
+   SAO THEME — polices, couleurs et composants partagés (overlay + contrôle)
+   ========================================================================== */
+@font-face { font-family: 'SAO UI'; src: url('../fonts/SAOUITT-Regular.ttf') format('truetype'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'SAO UI'; src: url('../fonts/SAOUITT-Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+@font-face { font-family: 'SAO Welcome'; src: url('../fonts/SAOWelcomeTT-Regular.ttf') format('truetype'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'SAO Welcome'; src: url('../fonts/SAOWelcomeTT-Bold.ttf') format('truetype'); font-weight: 700; font-display: block; }
+
+:root {
+  --font-ui: 'SAO UI', 'Century Gothic', 'Futura', 'Segoe UI', sans-serif;
+  --font-title: 'SAO Welcome', 'SAO UI', 'Century Gothic', sans-serif;
+
+  /* Orange de sélection du menu SAO */
+  --orange: #f5a623;
+  --orange-hi: #ffc54d;
+  --orange-lo: #e08700;
+  --orange-glow: rgba(255, 170, 40, .55);
+
+  /* Panneaux clairs façon menu Aincrad */
+  --panel-hi: #fdfdfd;
+  --panel: #eeeeee;
+  --panel-lo: #dcdcdc;
+  --panel-alpha: rgba(246, 246, 246, .94);
+  --ink: #3c3c3c;
+  --ink-soft: #7d7d7d;
+  --ink-faint: #a9a9a9;
+  --line: rgba(0, 0, 0, .1);
+
+  /* HUD sombre (barres de vie) */
+  --hud: rgba(22, 24, 30, .72);
+  --hud-edge: rgba(255, 255, 255, .9);
+
+  /* Jauge de vie */
+  --hp-g1: #d9ff9c; --hp-g2: #9ee35b; --hp-g3: #56b923;
+  --hp-y1: #fff3a1; --hp-y2: #f4d43a; --hp-y3: #d8a615;
+  --hp-r1: #ffb4a4; --hp-r2: #f2583f; --hp-r3: #c42a1c;
+
+  /* Boutons système */
+  --ok-1: #79ccff; --ok-2: #1f84de;
+  --no-1: #ff8d8d; --no-2: #d43535;
+
+  /* Couleurs joueurs (curseurs) */
+  --p1: #45c4ff;
+  --p2: #ff8f3d;
+}
+
+/* ---------- Fenêtre système SAO ---------- */
+.sao-window {
+  position: relative;
+  background: linear-gradient(180deg, var(--panel-hi) 0%, var(--panel) 100%);
+  color: var(--ink);
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, .8) inset,
+    0 0 0 1px rgba(0, 0, 0, .08),
+    0 18px 50px rgba(0, 0, 0, .35);
+  overflow: hidden;
+  font-family: var(--font-ui);
+}
+.sao-window__head {
+  position: relative;
+  text-align: center;
+  padding: .7em 1.2em .65em;
+  font-size: 1.15em;
+  letter-spacing: .08em;
+  color: #575757;
+  background: linear-gradient(180deg, #ffffff, #f2f2f2);
+  border-bottom: 1px solid var(--line);
+}
+.sao-window__head::after { /* fine ligne orange sous le titre */
+  content: '';
+  position: absolute; left: 50%; bottom: -1px;
+  width: 22%; height: 2px; transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, var(--orange), transparent);
+}
+.sao-window__body { padding: 1.2em 1.5em; }
+.sao-window__foot {
+  display: flex; justify-content: center; gap: 4.5em;
+  padding: .8em 1em;
+  background: linear-gradient(180deg, #e2e2e2, #d3d3d3);
+  border-top: 1px solid rgba(255, 255, 255, .7);
+  box-shadow: 0 -1px 0 var(--line);
+}
+
+/* ---------- Boutons ronds O / X ---------- */
+.sao-round {
+  --s: 52px;
+  position: relative;
+  width: var(--s); height: var(--s);
+  border-radius: 50%;
+  border: 0; padding: 0;
+  display: inline-grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, var(--ok-1), var(--ok-2) 70%);
+  box-shadow: 0 0 0 3px #fff, 0 0 0 4px rgba(0, 0, 0, .12), 0 4px 10px rgba(0, 0, 0, .3);
+  cursor: pointer;
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.sao-round::before {
+  content: '';
+  width: 42%; height: 42%;
+  border: calc(var(--s) * .075) solid #fff;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.sao-round.no { background: radial-gradient(circle at 35% 30%, var(--no-1), var(--no-2) 70%); }
+.sao-round.no::before, .sao-round.no::after {
+  content: '';
+  position: absolute;
+  width: 46%; height: calc(var(--s) * .075);
+  border: 0; border-radius: 2px;
+  background: #fff;
+  transform: rotate(45deg);
+}
+.sao-round.no::after { transform: rotate(-45deg); }
+.sao-round:hover { transform: scale(1.06); }
+.sao-round.pressed { animation: saoPress .45s ease; }
+@keyframes saoPress {
+  0% { transform: scale(1); }
+  35% { transform: scale(.86); box-shadow: 0 0 0 3px #fff, 0 0 0 10px rgba(121, 204, 255, .45), 0 4px 10px rgba(0, 0, 0, .3); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Liste de menu ---------- */
+.sao-list { display: flex; flex-direction: column; gap: 3px; }
+.sao-item {
+  position: relative;
+  display: flex; align-items: center; gap: .8em;
+  padding: .55em 1em;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .97), rgba(234, 234, 234, .95));
+  color: var(--ink);
+  border-radius: 3px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .08), 0 0 0 1px rgba(255, 255, 255, .6) inset;
+  transition: background .25s ease, color .25s ease, transform .25s ease;
+}
+.sao-item.active {
+  background: linear-gradient(180deg, var(--orange-hi), var(--orange) 55%, var(--orange-lo));
+  color: #fff;
+  box-shadow: 0 0 18px var(--orange-glow), 0 0 0 1px rgba(255, 255, 255, .5) inset;
+}
+
+/* ---------- Icône ronde du menu principal ---------- */
+.sao-orb {
+  --s: 74px;
+  width: var(--s); height: var(--s);
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 40% 30%, #ffffff, #e6e6e6 60%, #cfcfcf);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .1), 0 6px 16px rgba(0, 0, 0, .3), 0 0 0 4px rgba(255, 255, 255, .25);
+  color: #8a8a8a;
+  transition: all .35s ease;
+}
+.sao-orb svg { width: 46%; height: 46%; }
+.sao-orb.active {
+  background: radial-gradient(circle at 40% 30%, var(--orange-hi), var(--orange) 60%, var(--orange-lo));
+  color: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .6) inset, 0 0 26px var(--orange-glow), 0 6px 16px rgba(0, 0, 0, .3);
+  transform: scale(1.08);
+}
+
+/* ---------- Losange (pips, séparateurs) ---------- */
+.sao-diamond {
+  display: inline-block;
+  width: .55em; height: .55em;
+  background: var(--orange);
+  transform: rotate(45deg);
+  box-shadow: 0 0 10px var(--orange-glow);
+}
+
+/* ---------- Animations communes ---------- */
+@keyframes saoFadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes saoFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes saoPop {
+  0% { opacity: 0; transform: scale(.85); }
+  60% { opacity: 1; transform: scale(1.03); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes saoUnfold { /* ouverture verticale façon fenêtre système */
+  0% { opacity: 0; transform: scaleY(.02) scaleX(.4); }
+  40% { opacity: 1; transform: scaleY(.02) scaleX(1); }
+  100% { opacity: 1; transform: scaleY(1) scaleX(1); }
+}
+@keyframes saoFold {
+  0% { opacity: 1; transform: scaleY(1) scaleX(1); }
+  60% { opacity: 1; transform: scaleY(.02) scaleX(1); }
+  100% { opacity: 0; transform: scaleY(.02) scaleX(.3); }
+}
+@keyframes saoSlideRight { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+@keyframes saoSlideLeft { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }

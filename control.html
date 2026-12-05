@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>King's Duels — Contrôle</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1l7 7-7 7-7-7z' fill='%23f5a623'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/SAOUITT-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="fonts/SAOWelcomeTT-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="assets/sao.css">
+  <link rel="stylesheet" href="assets/control.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></g></symbol>
+      <symbol id="i-party" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 2.9-5.5 6.5-5.5s6.5 2 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14.6c2.6 0 4.5 1.6 4.5 4.4"/></g></symbol>
+      <symbol id="i-sword" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 3.5 10 14l-2-2L18.5 1.5z" transform="translate(0 2)"/><path d="M6 13l5 5M8.5 15.5 4 20M3 19l2 2"/></g></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6v12M15 6v12"/></g></symbol>
+      <symbol id="i-tree" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h5v4H3zM3 15h5v4H3zM8 7h3v10H8M11 12h4M15 10h6v4h-6z"/></g></symbol>
+      <symbol id="i-trophy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 3.5h9v5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 5.5H4.5a3 3 0 0 0 3.2 4.2M16.5 5.5h3a3 3 0 0 1-3.2 4.2M12 13v4M8 20.5h8M9.5 17h5"/></g></symbol>
+      <symbol id="i-logout" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/></g></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></g></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></g></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></g></symbol>
+      <symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></g></symbol>
+      <symbol id="i-text" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6V4h16v2M12 4v16M9 20h6"/></g></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
+      <symbol id="i-save" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></g></symbol>
+      <symbol id="i-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></g></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></g></symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></g></symbol>
+    </defs>
+  </svg>
+
+  <header class="top">
+    <div class="logo"><span class="logo-orb"></span><span id="logoName">KING'S DUELS</span> <b>CONTROL</b></div>
+    <div class="top-scene">Scène : <b id="curScene">—</b></div>
+    <div class="status" id="status"><i></i><span>Connexion…</span></div>
+    <button class="btn small" id="copyUrl" title="Copier l'URL à mettre dans la source navigateur OBS">Copier l'URL OBS</button>
+  </header>
+
+  <main class="grid">
+
+    <!-- SCÈNES -->
+    <section class="card wide">
+      <header class="card__head"><span class="ico"><svg><use href="#i-eye"/></svg></span><h2>Scènes</h2>
+        <button class="btn small ghost push" id="replay" title="Rejoue l'animation d'entrée de la scène en cours">↻ Rejouer l'animation</button>
+      </header>
+      <div class="card__body">
+        <div class="scene-grid" id="sceneGrid">
+          <button class="scene-btn" data-scene="game"><span class="sao-orb"><svg><use href="#i-sword"/></svg></span><span>En jeu</span></button>
+          <button class="scene-btn" data-scene="starting"><span class="sao-orb"><svg><use href="#i-clock"/></svg></span><span>Bientôt</span></button>
+          <button class="scene-btn" data-scene="versus"><span class="sao-orb"><svg><use href="#i-party"/></svg></span><span>Duel (VS)</span></button>
+          <button class="scene-btn" data-scene="bracket"><span class="sao-orb"><svg><use href="#i-tree"/></svg></span><span>Bracket</span></button>
+          <button class="scene-btn" data-scene="brb"><span class="sao-orb"><svg><use href="#i-pause"/></svg></span><span>Pause</span></button>
+          <button class="scene-btn" data-scene="winner"><span class="sao-orb"><svg><use href="#i-trophy"/></svg></span><span>Vainqueur</span></button>
+          <button class="scene-btn" data-scene="end"><span class="sao-orb"><svg><use href="#i-logout"/></svg></span><span>Fin</span></button>
+        </div>
+        <details class="preview-box" id="previewBox">
+          <summary>Aperçu en direct</summary>
+          <div class="preview-frame"><iframe id="preview" title="Aperçu de l'overlay" loading="lazy"></iframe></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- MATCH -->
+    <section class="card wide" id="matchCard">
+      <header class="card__head"><span class="ico"><svg><use href="#i-sword"/></svg></span><h2>Match en cours</h2>
+        <span class="live-link push" id="liveLink"></span>
+      </header>
+      <div class="card__body">
+        <div class="players">
+          <div class="player p1">
+            <div class="player__tag"><i class="dot"></i> JOUEUR 1</div>
+            <label class="f">Pseudo<input data-bind="p1.name" autocomplete="off"></label>
+            <div class="score-ctl">
+              <button class="round-btn" data-score="p1" data-delta="-1" aria-label="Retirer un point">−</button>
+              <input class="score-input" type="number" min="0" data-bind="p1.score" data-type="number" aria-label="Score joueur 1">
+              <button class="round-btn plus" data-score="p1" data-delta="1" aria-label="Ajouter un point">+</button>
+            </div>
+          </div>
+
+          <div class="players__mid">
+            <div class="vs-mark">VS</div>
+            <button class="btn small" id="swap" title="Inverser les joueurs">⇄ Inverser</button>
+            <button class="btn small" id="resetScores" title="Remettre les scores à zéro">0 - 0</button>
+          </div>
+
+          <div class="player p2">
+            <div class="player__tag"><i class="dot"></i> JOUEUR 2</div>
+            <label class="f">Pseudo<input data-bind="p2.name" autocomplete="off"></label>
+            <div class="score-ctl">
+              <button class="round-btn" data-score="p2" data-delta="-1" aria-label="Retirer un point">−</button>
+              <input class="score-input" type="number" min="0" data-bind="p2.score" data-type="number" aria-label="Score joueur 2">
+              <button class="round-btn plus" data-score="p2" data-delta="1" aria-label="Ajouter un point">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="row3">
+          <label class="f">Phase<input data-bind="event.round" list="roundList" autocomplete="off"></label>
+          <label class="f">Format<input data-bind="event.format" list="formatList" autocomplete="off"></label>
+          <label class="f">Tableau des scores
+            <select data-bind="display.hudPos">
+              <option value="top">En haut de l'écran</option>
+              <option value="bottom">En bas de l'écran</option>
+            </select></label>
+        </div>
+        <datalist id="roundList"><option>Poules</option><option>Huitième de finale</option><option>Quart de finale</option><option>Demi-finale</option><option>Finale</option><option>Grande finale</option><option>Winner bracket</option><option>Loser bracket</option><option>Match d'exhibition</option></datalist>
+        <datalist id="formatList"><option>BO1</option><option>BO3</option><option>BO5</option><option>BO7</option><option>FT5</option><option>FT10</option></datalist>
+      </div>
+    </section>
+
+    <!-- ANNONCES -->
+    <section class="card">
+      <header class="card__head"><span class="ico"><svg><use href="#i-mail"/></svg></span><h2>Annonce système</h2></header>
+      <div class="card__body">
+        <div class="chips" id="alertPresets">
+          <button class="chip" data-preset="pause">Pause technique</button>
+          <button class="chip" data-preset="next">Prochain match</button>
+          <button class="chip" data-preset="record">Exploit !</button>
+          <button class="chip" data-preset="welcome">Bienvenue</button>
+        </div>
+        <div class="row2">
+          <label class="f">Style
+            <select id="alStyle"><option value="info">Info (bleu)</option><option value="warning">Alerte (rouge)</option><option value="success">Succès (or)</option></select></label>
+          <label class="f">Type
+            <select id="alKind"><option value="alert">Fenêtre système</option><option value="toast">Petite notification</option></select></label>
+        </div>
+        <label class="f">Titre<input id="alTitle" value="Message système" autocomplete="off"></label>
+        <label class="f">Texte<textarea id="alText" rows="3">Le prochain match commence dans quelques minutes !</textarea></label>
+        <div class="row-end">
+          <label class="f inline">Durée (s)<input id="alDur" type="number" min="2" max="120" value="6"></label>
+          <button class="btn primary" id="alSend">Envoyer</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- COMPTE À REBOURS -->
+    <section class="card">
+      <header class="card__head"><span class="ico"><svg><use href="#i-clock"/></svg></span><h2>Compte à rebours</h2>
+        <span class="timer-live push" id="timerLive">--:--</span></header>
+      <div class="card__body">
+        <label class="f">Texte au-dessus du chrono<input data-bind="timer.label" autocomplete="off"></label>
+        <div class="chips">
+          <button class="chip" data-timer="2">2 min</button>
+          <button class="chip" data-timer="5">5 min</button>
+          <button class="chip" data-timer="10">10 min</button>
+          <button class="chip" data-timer="15">15 min</button>
+          <button class="chip" data-timer="30">30 min</button>
+        </div>
+        <div class="row-end">
+          <label class="f inline">Minutes<input id="tmMin" type="number" min="0" step="0.5" value="5"></label>
+          <button class="btn primary" id="tmStart">Démarrer</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn small" data-tadd="-1">−1 min</button>
+          <button class="btn small" data-tadd="1">+1 min</button>
+          <button class="btn small danger" id="tmStop">Arrêter</button>
+        </div>
+        <p class="hint">Visible sur l'écran « Bientôt » et sur l'écran « Pause ».</p>
+      </div>
+    </section>
+
+    <!-- AFFICHAGE -->
+    <section class="card">
+      <header class="card__head"><span class="ico"><svg><use href="#i-gear"/></svg></span><h2>Affichage</h2></header>
+      <div class="card__body switches">
+        <label class="sw">Tableau des scores<input type="checkbox" data-bind="display.showScore"></label>
+        <label class="sw">Casters<input type="checkbox" data-bind="display.showCasters"></label>
+        <label class="sw">Bandeau défilant<input type="checkbox" data-bind="display.showTicker"></label>
+        <label class="sw">Notification à chaque manche<input type="checkbox" data-bind="display.autoToasts"></label>
+        <label class="sw">Transitions hexagonales<input type="checkbox" data-bind="display.transitions"></label>
+      </div>
+    </section>
+
+    <!-- CADRE CAMÉRA -->
+    <section class="card" id="camCard">
+      <header class="card__head"><span class="ico"><svg><use href="#i-cam"/></svg></span><h2>Cadre caméra</h2></header>
+      <div class="card__body">
+        <div class="f">Afficher sur
+          <div class="chips toggles">
+            <label class="chip-t"><input type="checkbox" data-bind="cam.scenes.game"><span>En jeu</span></label>
+            <label class="chip-t"><input type="checkbox" data-bind="cam.scenes.versus"><span>Duel</span></label>
+            <label class="chip-t"><input type="checkbox" data-bind="cam.scenes.bracket"><span>Bracket</span></label>
+            <label class="chip-t"><input type="checkbox" data-bind="cam.scenes.winner"><span>Vainqueur</span></label>
+            <label class="chip-t"><input type="checkbox" data-bind="cam.scenes.end"><span>Fin</span></label>
+          </div>
+        </div>
+        <div class="row3">
+          <label class="f">Position
+            <select data-bind="cam.pos"><option value="br">Bas droite</option><option value="bl">Bas gauche</option><option value="tr">Haut droite</option><option value="tl">Haut gauche</option></select></label>
+          <label class="f">Taille
+            <select data-bind="cam.size"><option value="s">Petite</option><option value="m">Moyenne</option><option value="l">Grande</option></select></label>
+          <label class="f">Format
+            <select data-bind="cam.ratio"><option value="16:9">16:9</option><option value="4:3">4:3</option><option value="1:1">Carré</option></select></label>
+        </div>
+        <label class="f">Nom sur le cadre<input data-bind="cam.label" autocomplete="off" placeholder="Pseudo du streamer"></label>
+        <label class="sw">Onglet nom + LIVE<input type="checkbox" data-bind="cam.tab"></label>
+        <label class="sw">Mire de réglage (pour aligner la caméra)<input type="checkbox" data-bind="cam.test"></label>
+        <div class="cam-coords">
+          <div class="cc-title">Ta source caméra dans OBS (scène 1920×1080)</div>
+          <div class="cc-grid" id="camCoords"></div>
+          <button class="btn small" id="camCopy">Copier les valeurs</button>
+        </div>
+        <p class="hint">Place la caméra <b>sous</b> l'overlay dans la liste des sources. Clic droit sur la caméra → <i>Transformer</i> → <i>Modifier la transformation</i> (Ctrl+E) : entre la position, puis la taille dans « boîte englobante ». Sur les écrans sans cadre, le fond de l'overlay cache la caméra.</p>
+      </div>
+    </section>
+
+    <!-- SONS -->
+    <section class="card" id="soundCard">
+      <header class="card__head"><span class="ico"><svg><use href="#i-sound"/></svg></span><h2>Sons</h2></header>
+      <div class="card__body">
+        <label class="sw">Sons activés<input type="checkbox" data-bind="display.sound"></label>
+        <label class="f">Volume <output data-out="display.volume" data-pct></output>
+          <input type="range" min="0" max="1" step="0.05" data-bind="display.volume" data-type="number"></label>
+        <div class="snd-list" id="sndList"></div>
+        <p class="hint" id="sndHint">Glisse un fichier audio (mp3, ogg, wav, m4a) sur une ligne ou clique sur « Importer ». Tu peux aussi le copier dans le dossier <code>sounds/</code> avec le nom indiqué. Sans fichier, un son synthétisé de remplacement est joué.</p>
+      </div>
+    </section>
+
+    <!-- CASTERS -->
+    <section class="card">
+      <header class="card__head"><span class="ico"><svg><use href="#i-mic"/></svg></span><h2>Casters</h2></header>
+      <div class="card__body">
+        <div class="list-editor" data-list="casters" data-fields="name:Nom,handle:@réseau" data-new='{"name":"","handle":""}'></div>
+        <button class="btn small" data-add="casters">+ Ajouter un caster</button>
+      </div>
+    </section>
+
+    <!-- BANDEAU -->
+    <section class="card">
+      <header class="card__head"><span class="ico"><svg><use href="#i-list"/></svg></span><h2>Bandeau défilant</h2></header>
+      <div class="card__body">
+        <label class="f">Un message par ligne<textarea rows="5" data-lines="ticker"></textarea></label>
+      </div>
+    </section>
+
+    <!-- PROGRAMME -->
+    <section class="card">
+      <header class="card__head"><span class="ico"><svg><use href="#i-list"/></svg></span><h2>Programme</h2></header>
+      <div class="card__body">
+        <div class="list-editor schedule" data-list="schedule" data-fields="time:Heure,a:Joueur A,b:Joueur B" data-new='{"time":"","a":"","b":""}'></div>
+        <div class="btn-row">
+          <button class="btn small" data-add="schedule">+ Ajouter un match</button>
+          <button class="btn small" id="schedFromBracket" title="Remplit le programme avec les matchs du bracket">Depuis le bracket</button>
+        </div>
+        <p class="hint">Affiché dans le menu de l'écran « Bientôt ».</p>
+      </div>
+    </section>
+
+    <!-- BRACKET -->
+    <section class="card full">
+      <header class="card__head"><span class="ico"><svg><use href="#i-tree"/></svg></span><h2>Bracket (8 joueurs)</h2></header>
+      <div class="card__body">
+        <div class="row3">
+          <label class="f">Titre<input data-bind="bracket.title" autocomplete="off"></label>
+          <label class="f">Manches pour gagner<input type="number" min="1" max="20" data-bind="bracket.firstTo" data-type="number"></label>
+          <div class="f">&nbsp;<button class="btn small danger" id="resetBracket">Remettre les scores à zéro</button></div>
+        </div>
+        <div class="bracket-ed" id="bracketEd"></div>
+        <p class="hint">Les demies et la finale se remplissent automatiquement avec les vainqueurs. ▶ charge le match dans le scoreboard ; les scores restent ensuite synchronisés avec le bracket.</p>
+      </div>
+    </section>
+
+    <!-- VAINQUEUR -->
+    <section class="card">
+      <header class="card__head"><span class="ico"><svg><use href="#i-trophy"/></svg></span><h2>Vainqueur</h2></header>
+      <div class="card__body">
+        <label class="f">Nom affiché<input data-bind="winner.name" id="winnerName" autocomplete="off" placeholder="Auto : champion du bracket ou meneur du match"></label>
+        <label class="f">Titre<input data-bind="winner.subtitle" autocomplete="off"></label>
+        <div class="btn-row">
+          <button class="btn small" id="winFromBracket">Champion du bracket</button>
+          <button class="btn small" id="winFromMatch">Vainqueur du match</button>
+          <button class="btn small primary" id="winShow">Afficher</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEXTES -->
+    <section class="card">
+      <header class="card__head"><span class="ico"><svg><use href="#i-text"/></svg></span><h2>Textes des écrans</h2></header>
+      <div class="card__body">
+        <label class="f">« Bientôt » : titre<input data-bind="screens.startingTitle" autocomplete="off"></label>
+        <label class="f">« Bientôt » : texte<input data-bind="screens.startingText" autocomplete="off"></label>
+        <label class="f">« Pause » : titre<input data-bind="screens.brbTitle" autocomplete="off"></label>
+        <label class="f">« Pause » : texte<input data-bind="screens.brbText" autocomplete="off"></label>
+        <label class="f">« Fin » : titre<input data-bind="screens.endTitle" autocomplete="off"></label>
+        <label class="f">« Fin » : texte<input data-bind="screens.endText" autocomplete="off"></label>
+        <label class="f">Réseaux (écran de fin)<input data-bind="screens.socials" autocomplete="off"></label>
+      </div>
+    </section>
+
+    <!-- ÉVÉNEMENT -->
+    <section class="card">
+      <header class="card__head"><span class="ico"><svg><use href="#i-flag"/></svg></span><h2>Événement</h2></header>
+      <div class="card__body">
+        <label class="f">Nom du tournoi<input data-bind="event.name" autocomplete="off"></label>
+        <label class="f">Sous-titre<input data-bind="event.subtitle" autocomplete="off"></label>
+        <label class="f">Étiquette (écran d'attente)<input data-bind="event.floor" autocomplete="off"></label>
+      </div>
+    </section>
+
+    <!-- SAUVEGARDE -->
+    <section class="card">
+      <header class="card__head"><span class="ico"><svg><use href="#i-save"/></svg></span><h2>Sauvegarde</h2></header>
+      <div class="card__body">
+        <p class="hint">Tout est enregistré automatiquement dans <code>data/state.json</code>.</p>
+        <div class="btn-row">
+          <button class="btn small" id="exportBtn">Exporter (.json)</button>
+          <label class="btn small">Importer<input type="file" id="importFile" accept="application/json,.json" hidden></label>
+          <button class="btn small danger" id="resetAll">Tout réinitialiser</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-ui" id="uiToast"></div>
+
+  <script src="assets/default-state.js"></script>
+  <script src="assets/common.js"></script>
+  <script src="assets/sync.js"></script>
+  <script src="assets/sfx.js"></script>
+  <script src="assets/control.js"></script>
+</body>
+</html>

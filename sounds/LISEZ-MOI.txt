@@ -1,0 +1,23 @@
+SONS PERSONNALISÉS — KING'S DUELS / SAO OVERLAY
+================================================
+
+Dépose ici tes propres fichiers audio (mp3, ogg, wav ou m4a, 10 Mo max).
+Le nom du fichier choisit le moment où il est joué. Exemple : open.mp3
+
+  transition.mp3   Transition de scène (hexagones)
+  open.mp3         Ouverture d'une fenêtre système / demande de duel
+  close.mp3        Bouton ○ pressé / fermeture d'une fenêtre
+  notify.mp3       Petite notification
+  warning.mp3      Annonce rouge (alerte) et écran Pause
+  point.mp3        Manche gagnée (+1 au score)
+  match.mp3        Match remporté (score gagnant atteint)
+  duel.mp3         Début du duel (écran Duel / VS)
+  victory.mp3      Écran Vainqueur et annonce dorée
+  linkstart.mp3    Écran « Bientôt » (Link Start)
+
+Les changements sont pris en compte tout seuls (serveur lancé avec start.bat).
+Tu peux aussi importer les fichiers depuis la carte « Sons » du panneau de contrôle.
+Sans fichier, l'overlay joue un son synthétisé de remplacement.
+
+Attention : les sons tirés de l'anime ou du jeu appartiennent à leurs ayants droit.
+Utilise des fichiers dont tu as le droit de te servir sur ton stream.

@@ -1,0 +1,12 @@
+# État local du tournoi (pseudos, scores, réseaux) : propre à chaque utilisateur
+data/
+
+# Sons personnalisés importés : chacun met les siens
+sounds/*
+!sounds/LISEZ-MOI.txt
+
+# Divers
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
