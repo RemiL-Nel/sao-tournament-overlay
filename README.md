@@ -97,7 +97,7 @@ http://localhost:7700/overlay.html?scene=end
 ```
 
 L'animation d'entrée (et son son) se rejoue quand la source passe à l'antenne.
-Autres options d'URL (combinables avec `&`) : `alerts=0` (pas d'annonces), `ticker=0` (pas de bandeau), `mute=1` (sans son).
+Autres options d'URL (combinables avec `&`) : `alerts=0` (pas d'annonces), `ticker=0` (pas de bandeau), `mute=1` (sans son ni musique), `music=0` (sans musique).
 
 ## 3. Le cadre caméra
 
@@ -136,6 +136,25 @@ Pour utiliser tes propres sons (par exemple ceux de l'anime, si tu as le droit d
 | `linkstart` | Écran « Bientôt » |
 
 Le bouton ▶ de chaque ligne fait écouter le son. Les changements sont pris en compte sans recharger OBS.
+
+## 4 bis. Les musiques (YouTube)
+
+Carte **Musiques** du panneau : 6 emplacements où coller un lien YouTube (vidéo, Shorts, youtu.be, music.youtube).
+Le titre se remplit tout seul et le panneau vérifie que la vidéo existe.
+
+- **▶** lance la musique dans l'overlay. Si une autre joue déjà, **fondu enchaîné** : la nouvelle monte pendant que
+  l'ancienne descend, et le fondu ne commence qu'une fois la nouvelle vraiment lancée (pas de blanc). **■** l'arrête en fondu.
+- La musique tourne **en boucle**. Ajoute `?t=45` (ou `&t=1m30s`) au lien pour démarrer plus loin, par exemple après l'intro.
+- **Volume musique** et **durée du fondu** (0 à 8 s) se règlent en direct, indépendamment des effets sonores.
+- Si OBS recharge la source, la musique reprend à peu près où elle en était.
+- Si YouTube refuse de lire une vidéo hors de son site, la ligne l'indique en rouge et la musique précédente continue.
+
+La musique est jouée par la source OBS (coche « Contrôler l'audio via OBS »), jamais par l'aperçu du panneau.
+Si tu as plusieurs sources de l'overlay (une par scène), ajoute `?music=0` à toutes sauf une pour ne pas l'entendre en double.
+
+À savoir : certains clips officiels refusent la lecture depuis la version locale (`localhost`) mais passent en ligne ;
+une vidéo monétisée peut lancer une pub ; et la musique protégée peut être coupée ou sanctionnée sur Twitch.
+Préfère des musiques libres de droits et teste tes liens avant le live.
 
 ## 5. Le panneau de contrôle dans OBS (dock)
 

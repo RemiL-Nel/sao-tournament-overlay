@@ -4,7 +4,8 @@
      ?scene=game      verrouille une scène (ignore le panneau de contrôle)
      ?alerts=0        n'affiche ni annonces ni notifications
      ?ticker=0        masque le bandeau défilant
-     ?mute=1          coupe les sons
+     ?mute=1          coupe les sons et la musique
+     ?music=0         pas de musique YouTube (sources OBS en double, voir assets/music.js)
      ?preview=1       mode aperçu (utilisé par le panneau de contrôle)
    ========================================================================== */
 (() => {

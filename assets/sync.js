@@ -156,6 +156,12 @@
       return post('api/state', { state });
     },
 
+    /* Rapport d'un overlay vers les panneaux (ex : musique refusée par YouTube). Pas besoin de clé. */
+    report(data) {
+      if (local) { emit('fx', SAO.cleanReport(data)); return; }
+      return fetch('api/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).catch(() => {});
+    },
+
     fx(effect) {
       const fx = Object.assign({ id: Date.now() + Math.random() }, effect);
       if (local) {

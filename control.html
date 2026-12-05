@@ -30,6 +30,7 @@
       <symbol id="i-save" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></g></symbol>
       <symbol id="i-cam" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></g></symbol>
       <symbol id="i-sound" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></g></symbol>
+      <symbol id="i-music" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></g></symbol>
       <symbol id="i-flag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 21V4M5 4h12l-2 4 2 4H5"/></g></symbol>
     </defs>
   </svg>
@@ -232,6 +233,26 @@
           <input type="range" min="0" max="1" step="0.05" data-bind="display.volume" data-type="number"></label>
         <div class="snd-list" id="sndList"></div>
         <p class="hint" id="sndHint">Glisse un fichier audio (mp3, ogg, wav, m4a) sur une ligne ou clique sur « Importer ». Tu peux aussi le copier dans le dossier <code>sounds/</code> avec le nom indiqué. Sans fichier, un son synthétisé de remplacement est joué.</p>
+      </div>
+    </section>
+
+    <!-- MUSIQUES -->
+    <section class="card wide" id="musicCard">
+      <header class="card__head"><span class="ico"><svg><use href="#i-music"/></svg></span><h2>Musiques</h2>
+        <span class="music-now" id="musicNow"></span></header>
+      <div class="card__body">
+        <div class="trk-list" id="trkList"></div>
+        <div class="music-ctl">
+          <label class="f">Volume musique <output data-out="music.volume" data-pct></output>
+            <input type="range" min="0" max="1" step="0.02" data-bind="music.volume" data-type="number"></label>
+          <label class="f">Fondu enchaîné <output data-out="music.fade" data-dec="s"></output>
+            <input type="range" min="0" max="8" step="0.5" data-bind="music.fade" data-type="number"></label>
+          <button class="btn danger" id="musicStop">■ Arrêter</button>
+        </div>
+        <p class="hint">Colle un lien YouTube (vidéo, Shorts, youtu.be ; ajoute <code>?t=45</code> pour sauter l'intro) puis ▶ :
+          la musique part dans l'overlay avec un fondu enchaîné et tourne en boucle. Le son passe par OBS
+          (« Contrôler l'audio via OBS »), pas par l'aperçu. Certaines vidéos refusent la lecture intégrée ou lancent une pub :
+          teste avant le live, et préfère des musiques libres de droits (Twitch peut couper le son ou sanctionner la musique protégée).</p>
       </div>
     </section>
 

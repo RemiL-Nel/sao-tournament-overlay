@@ -7,6 +7,7 @@
  *   /r/<salle>/control.html    panneau de contrôle (la clé d'admin est dans le #key=… de l'URL)
  *   /r/<salle>/overlay.html    overlay pour OBS (lecture seule, sans clé)
  *   /r/<salle>/api/...         même API que server.js, servie par le Durable Object de la salle
+ *                              (écriture avec la clé, sauf /api/report : rapport d'un overlay vers les panneaux)
  *   /r/<salle>/sounds/...      sons personnalisés de la salle
  *
  * Les pages utilisent des URL relatives (api/…, sounds/…, assets/…) : elles fonctionnent
@@ -16,7 +17,7 @@ import { DurableObject } from 'cloudflare:workers';
 import DEFAULT_STATE from '../assets/default-state.js';
 import SAO from '../assets/common.js';
 
-const { clone, withDefaults, setPath, cleanState, SOUND_SLOTS, SOUND_EXTS } = SAO;
+const { clone, withDefaults, setPath, cleanState, cleanReport, SOUND_SLOTS, SOUND_EXTS } = SAO;
 
 const ROOM_RE = /^[a-z0-9]{6,32}$/;
 const MAX_JSON = 256 * 1024;            // corps JSON max (état complet)
@@ -155,6 +156,17 @@ export class Room extends DurableObject {
       let off = 0;
       for (const k of keys) { const c = new Uint8Array(parts.get(k) || new ArrayBuffer(0)); out.set(c, off); off += c.byteLength; }
       return new Response(out, { headers });
+    }
+
+    /* Rapport d'un overlay (sans clé, limité) : relayé aux panneaux, ne modifie rien */
+    if (p === '/api/report' && method === 'POST') {
+      const now = Date.now();
+      if (!this.reports || now - this.reports.t > 60000) this.reports = { t: now, n: 0 };
+      if (++this.reports.n > 30) return json({ ok: false, error: 'Trop de rapports' }, 429);
+      let body = {};
+      try { body = JSON.parse((await request.text()).slice(0, 2000)); } catch (e) { /* ignoré */ }
+      this.broadcast('fx', { fx: Object.assign({ id: now + Math.random() }, cleanReport(body)) });
+      return json({ ok: true });
     }
 
     /* ----- Écriture (panneau de contrôle, clé obligatoire) ----- */

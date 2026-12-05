@@ -107,6 +107,43 @@
     return { x, y, w, h, pos, top, left, tab };
   }
 
+  /* Lien YouTube -> { id, start } (watch, youtu.be, shorts, embed, live, music.youtube ; ?t=90, 1m30s), sinon null. */
+  function parseTime(t) {
+    t = String(t || '').trim();
+    if (/^\d+$/.test(t)) return +t;
+    const m = t.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/);
+    return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0;
+  }
+  function youtubeInfo(url) {
+    const s = String(url || '').trim();
+    if (!s) return null;
+    if (/^[\w-]{11}$/.test(s)) return { id: s, start: 0 };
+    let u;
+    try { u = new URL(/^https?:\/\//i.test(s) ? s : 'https://' + s); } catch (e) { return null; }
+    const host = u.hostname.toLowerCase().replace(/^(www|m|music)\./, '');
+    let id = null;
+    if (host === 'youtu.be') id = u.pathname.slice(1).split('/')[0];
+    else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+      if (u.pathname === '/watch') id = u.searchParams.get('v');
+      else { const m = u.pathname.match(/^\/(?:embed|shorts|live|v)\/([\w-]{11})/); if (m) id = m[1]; }
+    }
+    if (!id || !/^[\w-]{11}$/.test(id)) return null;
+    return { id, start: parseTime(u.searchParams.get('t') || u.searchParams.get('start')) };
+  }
+
+  /* Rapport envoyé par un overlay (sans clé) : seuls ces champs sont relayés au panneau. */
+  function cleanReport(b) {
+    b = isObj(b) ? b : {};
+    return {
+      type: 'report',
+      kind: b.kind === 'music' ? 'music' : 'other',
+      index: Math.max(0, Math.min(99, parseInt(b.index, 10) || 0)),
+      video: /^[\w-]{11}$/.test(b.video) ? b.video : '',
+      code: Math.max(0, Math.min(9999, parseInt(b.code, 10) || 0)),
+      at: Number.isFinite(+b.at) ? +b.at : 0
+    };
+  }
+
   /* Retire les champs des anciennes versions (barres de vie, équipes, niveaux). */
   function cleanState(st) {
     if (!isObj(st)) return st;
@@ -115,7 +152,7 @@
     return st;
   }
 
-  const api = { clone, deepMerge, withDefaults, getPath, setPath, firstToFromFormat, matchWinner, resolveBracket, SOUND_SLOTS, SOUND_EXTS, camRect, cleanState };
+  const api = { clone, deepMerge, withDefaults, getPath, setPath, firstToFromFormat, matchWinner, resolveBracket, SOUND_SLOTS, SOUND_EXTS, camRect, cleanState, youtubeInfo, cleanReport };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.SAO = api;
 })(typeof self !== 'undefined' ? self : this);

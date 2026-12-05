@@ -161,6 +161,7 @@
   }
 
   function setOutput(el, v) {
+    if (el.hasAttribute('data-dec')) { el.textContent = (+v || 0).toFixed(1).replace('.', ',') + ' ' + el.getAttribute('data-dec'); return; }
     el.textContent = el.hasAttribute('data-pct') ? Math.round((+v || 0) * 100) + ' %' : (v == null ? '' : Math.round(+v));
   }
 
@@ -540,6 +541,111 @@
     const f = e.dataTransfer.files[0];
     if (f) uploadSound(row.dataset.slot, f);
   });
+
+  /* ==========================================================================
+     MUSIQUES YOUTUBE (jouées par l'overlay, voir assets/music.js)
+     ========================================================================== */
+  const TRACKS = SAO_DEFAULT_STATE.music.tracks.length;
+  $('#trkList').innerHTML = Array.from({ length: TRACKS }, (_, i) => `
+    <div class="trk" data-trk="${i}">
+      <button class="btn small icon" data-mplay="${i}" title="Lancer cette musique">▶</button>
+      <span class="trk-num">${i + 1}</span>
+      <input data-bind="music.tracks.${i}.title" placeholder="Titre (rempli tout seul)" autocomplete="off">
+      <input data-bind="music.tracks.${i}.url" data-role="url" placeholder="Lien YouTube" autocomplete="off" spellcheck="false">
+      <div class="trk-stat" data-mstat="${i}"></div>
+    </div>`).join('');
+
+  /* Vérifie un lien via oEmbed (titre + vidéo intégrable ?), une fois par vidéo */
+  const ytCache = {};
+  function checkVideo(id) {
+    if (!ytCache[id]) {
+      ytCache[id] = fetch('https://www.youtube.com/oembed?format=json&url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + id))
+        .then((r) => {
+          if (r.ok) return r.json().then((j) => ({ ok: true, title: j.title, author: j.author_name }));
+          if (r.status === 401 || r.status === 403) return { ok: false, error: 'Intégration refusée par l\'auteur : cette vidéo ne jouera pas dans l\'overlay' };
+          return { ok: false, error: 'Vidéo introuvable ou privée' };
+        })
+        .catch(() => { delete ytCache[id]; return { ok: null }; }); // hors ligne : impossible de vérifier
+    }
+    return ytCache[id];
+  }
+  const fmtTime = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+
+  const trkSeen = {};
+  function updateTrackStatus(i, url) {
+    const el = $(`[data-mstat="${i}"]`);
+    const set = (txt, cls) => { el.textContent = txt; el.className = 'trk-stat' + (cls ? ' ' + cls : ''); };
+    if (!url) return set('');
+    const info = SAO.youtubeInfo(url);
+    if (!info) return set('Lien YouTube non reconnu', 'bad');
+    set('Vérification…');
+    checkVideo(info.id).then((r) => {
+      if (trkSeen[i] !== url) return; // le lien a changé entre-temps
+      if (r.ok === false) return set(r.error, 'bad');
+      set(r.ok ? '✓ ' + (r.author || 'Vidéo trouvée') + (info.start ? ` · démarre à ${fmtTime(info.start)}` : '') : '', r.ok ? 'ok' : '');
+      const cur = SAOSync.state.music.tracks[i] || {};
+      const titlePath = `music.tracks.${i}.title`;
+      if (r.ok && r.title && !String(cur.title || '').trim() && SAOSync.canEdit && !pendingFns[titlePath]) SAOSync.set(titlePath, r.title);
+    });
+  }
+
+  SAOSync.on('state', (st) => {
+    const m = st.music || {};
+    let now = '';
+    for (let i = 0; i < TRACKS; i++) {
+      const t = (m.tracks || [])[i] || {};
+      const row = $(`.trk[data-trk="${i}"]`);
+      const playing = !!m.playing && m.current === i;
+      row.classList.toggle('playing', playing);
+      const btn = row.querySelector('[data-mplay]');
+      btn.textContent = playing ? '■' : '▶';
+      btn.title = playing ? 'Arrêter (avec fondu)' : 'Lancer cette musique (fondu enchaîné)';
+      if (playing) now = t.title || 'Musique ' + (i + 1);
+      const url = String(t.url || '').trim();
+      if (trkSeen[i] !== url) { trkSeen[i] = url; updateTrackStatus(i, url); }
+    }
+    $('#musicNow').textContent = now;
+  });
+
+  $('#trkList').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mplay]');
+    if (!b) return;
+    const i = +b.dataset.mplay;
+    flush(`music.tracks.${i}.url`); // envoie le lien en cours de saisie avant de lancer
+    const m = SAOSync.state.music;
+    if (m.playing && m.current === i) { SAOSync.set('music.playing', false); return; }
+    if (!SAO.youtubeInfo((m.tracks[i] || {}).url)) { uiToast('Colle d\'abord un lien YouTube valide'); return; }
+    const at = SAOSync.now();
+    lastLaunch = { at, prev: { current: m.current, playing: m.playing, startedAt: m.startedAt } };
+    SAOSync.set([{ path: 'music.current', value: i }, { path: 'music.playing', value: true }, { path: 'music.startedAt', value: at }]);
+  });
+
+  /* L'overlay signale une vidéo que YouTube refuse de lire : on l'affiche et on revient à la musique d'avant */
+  let lastLaunch = null;
+  const reportsSeen = new Set();
+  const MUSIC_ERR = {
+    2: 'lien invalide', 5: 'lecture impossible dans le navigateur d\'OBS', 100: 'vidéo introuvable ou privée',
+    101: 'YouTube refuse la lecture de cette vidéo hors de YouTube', 150: 'YouTube refuse la lecture de cette vidéo hors de YouTube',
+    153: 'lecteur YouTube refusé'
+  };
+  SAOSync.on('fx', (fx) => {
+    if (!fx || fx.type !== 'report' || fx.kind !== 'music') return;
+    const tag = fx.index + '|' + fx.at;
+    if (reportsSeen.has(tag)) return;   // un rapport par lancement, même avec plusieurs sources OBS
+    reportsSeen.add(tag);
+    const why = MUSIC_ERR[fx.code] || 'erreur YouTube ' + fx.code;
+    if (fx.video) ytCache[fx.video] = Promise.resolve({ ok: false, error: '✕ ' + why + ' : choisis une autre vidéo' });
+    const st = $(`[data-mstat="${fx.index}"]`);
+    if (st) { st.textContent = '✕ ' + why + ' : choisis une autre vidéo'; st.className = 'trk-stat bad'; }
+    uiToast(`Musique ${fx.index + 1} : ${why}`);
+    const m = SAOSync.state.music;
+    if (lastLaunch && lastLaunch.at === fx.at && m.playing && m.current === fx.index && +m.startedAt === +fx.at) {
+      const p = lastLaunch.prev;
+      lastLaunch = null;
+      SAOSync.set([{ path: 'music.current', value: p.current }, { path: 'music.playing', value: !!p.playing }, { path: 'music.startedAt', value: p.startedAt }]);
+    }
+  });
+  $('#musicStop').addEventListener('click', () => SAOSync.set('music.playing', false));
 
   /* ==========================================================================
      SAUVEGARDE

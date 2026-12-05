@@ -88,7 +88,20 @@
     winner: { name: '', subtitle: 'Champion du tournoi' },
 
     // Match du bracket actuellement chargé dans le scoreboard (ex : 'r0.1'), pour la synchro des scores
-    live: ''
+    live: '',
+
+    // Musiques YouTube jouées par l'overlay (fondu enchaîné au changement, lecture en boucle)
+    music: {
+      tracks: [
+        { title: '', url: '' }, { title: '', url: '' }, { title: '', url: '' },
+        { title: '', url: '' }, { title: '', url: '' }, { title: '', url: '' }
+      ],
+      current: -1,      // index de la musique choisie
+      playing: false,
+      startedAt: 0,     // heure serveur du lancement (permet de reprendre au bon endroit si OBS recharge la source)
+      volume: 0.4,      // 0..1
+      fade: 3           // durée du fondu en secondes
+    }
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = DEFAULT_STATE;

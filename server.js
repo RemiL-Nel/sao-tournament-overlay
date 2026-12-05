@@ -9,6 +9,7 @@
  *   POST /api/set   {path, value} | {changes:[{path,value}]}
  *   POST /api/state {state}   remplace tout l'état (import / reset)
  *   POST /api/fx    {type, ...} effet ponctuel (annonce, animation...) diffusé aux overlays
+ *   POST /api/report {kind, index, video, code, at} rapport d'un overlay (musique refusée...) relayé aux panneaux
  *   GET  /api/events          flux temps réel (Server-Sent Events)
  *   GET  /api/sounds          sons personnalisés présents dans sounds/
  *   PUT  /api/sounds/<nom>?ext=mp3   importe un son (corps = fichier brut)
@@ -19,7 +20,7 @@ const fs = require('fs');
 const path = require('path');
 const os = require('os');
 const DEFAULT_STATE = require('./assets/default-state.js');
-const { clone, withDefaults, setPath, cleanState, SOUND_SLOTS, SOUND_EXTS } = require('./assets/common.js');
+const { clone, withDefaults, setPath, cleanState, cleanReport, SOUND_SLOTS, SOUND_EXTS } = require('./assets/common.js');
 
 const ROOT = __dirname;
 const DATA_DIR = path.resolve(argValue('--data') || path.join(ROOT, 'data'));
@@ -201,6 +202,10 @@ const server = http.createServer(async (req, res) => {
       if (pathname === '/api/state') {
         state = withDefaults(DEFAULT_STATE, cleanState(body.state || {}));
         saveSoon(); broadcastState();
+        return json(res, 200, { ok: true });
+      }
+      if (pathname === '/api/report') {
+        broadcast('fx', Object.assign({ id: Date.now() + Math.random() }, cleanReport(body)));
         return json(res, 200, { ok: true });
       }
       if (pathname === '/api/fx') {
