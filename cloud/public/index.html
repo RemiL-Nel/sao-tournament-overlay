@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SAO Tournament Overlay</title>
+  <meta name="description" content="Overlay OBS style Sword Art Online pour tournois 1v1, pilotable à distance depuis n'importe quel appareil.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1l7 7-7 7-7-7z' fill='%23f5a623'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/sao.css">
+  <link rel="stylesheet" href="assets/control.css">
+  <style>
+    .home { max-width: 880px; margin: 0 auto; padding: 28px 16px 48px; display: grid; gap: 16px; }
+    .hero { text-align: center; padding: 18px 0 6px; }
+    .hero h1 { font-family: var(--font-title); font-weight: 400; font-size: 40px; letter-spacing: .12em; margin: 0; color: var(--ink); }
+    .hero p { margin: 10px auto 0; max-width: 620px; color: var(--ink-soft); line-height: 1.5; }
+    .big { font-size: 17px; padding: 12px 26px; }
+    .center { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .steps { margin: 0; padding-left: 20px; line-height: 1.6; }
+    .steps li + li { margin-top: 4px; }
+    .rooms { display: grid; gap: 8px; }
+    .room { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 1px #e2e2e2; }
+    .room-name { flex: 1; min-width: 160px; }
+    .room-name b { display: block; font-weight: 400; color: var(--ink); letter-spacing: .06em; }
+    .room-name small { color: var(--ink-faint); letter-spacing: .08em; }
+    .foot { text-align: center; font-size: 12.5px; color: var(--ink-faint); line-height: 1.6; }
+    .foot a { color: var(--orange-lo); }
+    #err { color: #c42a1c; min-height: 1.2em; margin: 0; font-size: 13.5px; }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="logo"><span class="logo-orb"></span><span>SAO TOURNAMENT</span> <b>OVERLAY</b></div>
+  </header>
+
+  <main class="home">
+    <div class="hero">
+      <h1>LINK START</h1>
+      <p>Un overlay OBS façon Sword Art Online pour tes tournois 1v1 : scoreboard, cadre caméra, bracket,
+        annonces système, sons. Tu le pilotes depuis n'importe quel PC ou téléphone, et il s'affiche en direct
+        dans l'OBS du streamer, où qu'il soit.</p>
+    </div>
+
+    <section class="card">
+      <div class="card__body center">
+        <button class="btn primary big" id="create">Créer mon overlay</button>
+        <p class="hint">Gratuit, sans compte. Tu obtiens un lien de panneau (secret) et un lien pour OBS.</p>
+        <p id="err"></p>
+      </div>
+    </section>
+
+    <section class="card" id="mine" hidden>
+      <header class="card__head"><span class="ico"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></g></svg></span><h2>Mes overlays (sur ce navigateur)</h2></header>
+      <div class="card__body"><div class="rooms" id="rooms"></div></div>
+    </section>
+
+    <section class="card">
+      <header class="card__head"><span class="ico"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></g></svg></span><h2>Comment ça marche</h2></header>
+      <div class="card__body">
+        <ol class="steps">
+          <li><b>Crée ton overlay</b> : le panneau de contrôle s'ouvre. Garde son lien, il contient ta clé d'admin.</li>
+          <li><b>Dans OBS</b> (sur le PC qui stream) : <i>+</i> → <i>Navigateur</i>, colle le <b>lien OBS</b> du panneau, 1920 × 1080,
+            coche « Contrôler l'audio via OBS », place la source au-dessus du jeu.</li>
+          <li><b>Pilote</b> depuis le panneau, sur ce PC, un autre, un téléphone ou un dock OBS : scores, scènes, bracket,
+            annonces… tout s'affiche en direct.</li>
+          <li>Tu peux donner le lien du panneau à tes co-organisateurs. Le lien OBS, lui, ne permet rien modifier.</li>
+        </ol>
+      </div>
+    </section>
+
+    <p class="foot">
+      Projet de fan non officiel, open source (MIT) : <a href="https://github.com/RemiL-Nel/sao-tournament-overlay" target="_blank" rel="noopener">code sur GitHub</a>,
+      utilisable aussi en local sans internet.<br>
+      Sword Art Online appartient à Reki Kawahara, A-1 Pictures et Aniplex. Polices SAO UI par darkblackswords.<br>
+      Un overlay qui n'est plus modifié pendant 6 mois est supprimé automatiquement.
+    </p>
+  </main>
+
+  <script>
+    (function () {
+      const $ = (s) => document.querySelector(s);
+      const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      const store = {
+        get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+        set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* navigation privée */ } }
+      };
+
+      $('#create').addEventListener('click', async () => {
+        const btn = $('#create');
+        btn.disabled = true; $('#err').textContent = '';
+        try {
+          const r = await fetch('api/rooms', { method: 'POST' });
+          const j = await r.json();
+          if (!j.ok) throw new Error(j.error || 'erreur');
+          store.set('sao-key-' + j.room, j.key);
+          location.href = 'r/' + j.room + '/control.html#key=' + j.key;
+        } catch (e) {
+          $('#err').textContent = 'Création impossible : ' + e.message + '. Réessaie dans un instant.';
+          btn.disabled = false;
+        }
+      });
+
+      let rooms = [];
+      try { rooms = JSON.parse(store.get('sao-rooms') || '[]'); } catch (e) { rooms = []; }
+      if (rooms.length) {
+        $('#mine').hidden = false;
+        $('#rooms').innerHTML = rooms.map((r) => {
+          const key = store.get('sao-key-' + r.room);
+          const ctl = 'r/' + r.room + '/control.html' + (key ? '#key=' + key : '');
+          const date = r.at ? new Date(r.at).toLocaleDateString('fr-FR') : '';
+          return `<div class="room">
+            <div class="room-name"><b>${esc(r.name || 'Overlay sans nom')}</b><small>${esc(r.room)}${date ? ' · ouvert le ' + date : ''}${key ? '' : ' · lecture seule'}</small></div>
+            <a class="btn small primary" href="${esc(ctl)}">Panneau</a>
+            <button class="btn small" data-obs="${esc(r.room)}">Copier le lien OBS</button>
+          </div>`;
+        }).join('');
+        $('#rooms').addEventListener('click', (e) => {
+          const b = e.target.closest('[data-obs]');
+          if (!b) return;
+          const url = new URL('r/' + b.dataset.obs + '/overlay.html', location.href).href;
+          const done = () => { b.textContent = 'Copié !'; setTimeout(() => { b.textContent = 'Copier le lien OBS'; }, 1500); };
+          if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => prompt('Lien OBS :', url));
+          else prompt('Lien OBS :', url);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

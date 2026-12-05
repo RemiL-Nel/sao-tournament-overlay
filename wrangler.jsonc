@@ -1,0 +1,22 @@
+// Configuration de la version hébergée (Cloudflare Workers). Voir README, section « En ligne ».
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sao-overlay",
+  "main": "cloud/worker.js",
+  "compatibility_date": "2026-11-01",
+  "build": {
+    "command": "node cloud/build.js",
+    "watch_dir": ["assets", "cloud/public", "overlay.html", "control.html"]
+  },
+  "assets": {
+    "directory": "cloud/dist",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "observability": { "enabled": true }
+}

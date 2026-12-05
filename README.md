@@ -13,7 +13,44 @@ joueurs, bracket, textes, réseaux, caméra et sons se changent depuis le pannea
 
 ---
 
-## 0. Télécharger
+## Deux façons de l'utiliser
+
+| | **En ligne** (rien à installer) | **En local** (`start.bat`) |
+|---|---|---|
+| Pour qui | Le panneau et l'OBS sont sur des machines différentes, même à distance (co-organisateur, caster, streamer ailleurs) | Tout se passe sur le même PC ou le même Wi-Fi |
+| Comment | Ouvre **[sao-overlay.sao-tournament-overlay.workers.dev](https://sao-overlay.sao-tournament-overlay.workers.dev)**, clique « Créer mon overlay » | Télécharge le projet et lance `start.bat` (voir plus bas) |
+| Internet | Nécessaire | Pas besoin |
+
+### En ligne
+
+1. Va sur **[sao-overlay.sao-tournament-overlay.workers.dev](https://sao-overlay.sao-tournament-overlay.workers.dev)** et clique **« Créer mon overlay »**. Le panneau de contrôle s'ouvre.
+2. La carte **« Liens de cet overlay »** donne deux liens :
+   - **Overlay pour OBS** : à coller dans une source *Navigateur* (1920 × 1080) sur le PC qui stream.
+     Ce lien ne permet que d'afficher, il est sans risque à partager.
+   - **Panneau de contrôle** : contient ta clé d'admin (`#key=…`). Garde-le pour toi et tes co-organisateurs :
+     il permet de tout modifier. Ouvre-le sur n'importe quel PC, téléphone ou dock OBS.
+3. Tout ce que tu changes dans le panneau s'affiche en direct dans l'overlay, où qu'il tourne.
+
+Les overlays déjà ouverts sur un navigateur sont listés sur la page d'accueil (« Mes overlays »).
+Tout est sauvegardé en ligne ; les sons importés sont limités à 5 Mo chacun.
+Un overlay qui n'est plus modifié pendant 6 mois est supprimé : exporte un `.json` (carte « Sauvegarde ») pour le garder.
+
+### Héberger ta propre copie (optionnel)
+
+La version en ligne tourne sur Cloudflare Workers (offre gratuite, sans carte bancaire). Pour avoir ton propre site :
+
+```
+npm install
+npx wrangler login
+npm run deploy
+```
+
+Le code du serveur en ligne est dans `cloud/worker.js` et la configuration dans `wrangler.jsonc`.
+Pour le tester sur ton PC : `npm run dev:cloud`, puis http://localhost:8787.
+
+---
+
+## 0. Télécharger (version locale)
 
 - **Le plus simple** : onglet **Releases** à droite de la page GitHub → télécharge le `.zip` de la dernière version.
 - Ou bouton vert **Code** → **Download ZIP**.

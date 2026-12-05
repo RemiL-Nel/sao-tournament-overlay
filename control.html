@@ -43,6 +43,20 @@
 
   <main class="grid">
 
+    <!-- EN LIGNE : liens de cet overlay (affiché seulement dans la version hébergée) -->
+    <section class="card wide" id="shareCard" hidden>
+      <header class="card__head"><span class="ico"><svg><use href="#i-party"/></svg></span><h2>Liens de cet overlay</h2></header>
+      <div class="card__body">
+        <div class="f">Overlay pour OBS : source « Navigateur », 1920 × 1080 (sans risque à partager)
+          <div class="copy-row"><input id="shareObs" readonly><button class="btn small" data-copy="shareObs">Copier</button></div>
+        </div>
+        <div class="f">Panneau de contrôle : à garder secret, il permet de tout modifier
+          <div class="copy-row"><input id="shareCtl" readonly><button class="btn small" data-copy="shareCtl">Copier</button></div>
+        </div>
+        <p class="hint" id="shareHint">Ouvre le lien du panneau sur n'importe quel PC, téléphone ou dans un dock OBS : chaque modification s'affiche en direct dans l'overlay, où qu'il tourne.</p>
+      </div>
+    </section>
+
     <!-- SCÈNES -->
     <section class="card wide">
       <header class="card__head"><span class="ico"><svg><use href="#i-eye"/></svg></span><h2>Scènes</h2>
@@ -307,7 +321,7 @@
     <section class="card">
       <header class="card__head"><span class="ico"><svg><use href="#i-save"/></svg></span><h2>Sauvegarde</h2></header>
       <div class="card__body">
-        <p class="hint">Tout est enregistré automatiquement dans <code>data/state.json</code>.</p>
+        <p class="hint" id="saveHint">Tout est enregistré automatiquement dans <code>data/state.json</code>.</p>
         <div class="btn-row">
           <button class="btn small" id="exportBtn">Exporter (.json)</button>
           <label class="btn small">Importer<input type="file" id="importFile" accept="application/json,.json" hidden></label>

@@ -10,3 +10,8 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+
+# Version hébergée (Cloudflare)
+cloud/dist/
+.wrangler/
+.dev.vars

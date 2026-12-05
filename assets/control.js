@@ -61,12 +61,49 @@
   previewBox.open = wantPreview;
 
   /* ---------- URL pour OBS ---------- */
-  $('#copyUrl').addEventListener('click', () => {
-    const url = new URL('overlay.html', location.href).href;
-    const done = () => uiToast('URL copiée : ' + url);
-    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(done, () => fallbackCopy(url, done));
-    else fallbackCopy(url, done);
-  });
+  const overlayUrl = new URL('overlay.html', location.href);
+  overlayUrl.hash = '';
+  function copyText(text, msg) {
+    const done = () => uiToast(msg || 'Copié');
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => fallbackCopy(text, done));
+    else fallbackCopy(text, done);
+  }
+  $('#copyUrl').addEventListener('click', () => copyText(overlayUrl.href, 'URL copiée : ' + overlayUrl.href));
+
+  /* ---------- Version en ligne : liens de la salle, mode lecture seule ---------- */
+  if (SAOSync.cloud) {
+    const ctlUrl = new URL('control.html', location.href);
+    ctlUrl.hash = SAOSync.key ? 'key=' + SAOSync.key : '';
+    $('#shareObs').value = overlayUrl.href;
+    $('#shareCtl').value = SAOSync.key ? ctlUrl.href : 'Lien admin indisponible : ce navigateur n\'a pas la clé';
+    $('#shareCard').hidden = false;
+    $('#shareCard').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-copy]');
+      if (b) copyText($('#' + b.dataset.copy).value, b.dataset.copy === 'shareObs' ? 'Lien OBS copié' : 'Lien admin copié (garde-le secret)');
+    });
+    $$('#shareCard input').forEach((i) => i.addEventListener('focus', () => i.select()));
+    $('#saveHint').innerHTML = 'Tout est enregistré automatiquement en ligne. Exporte un <code>.json</code> pour garder une copie ou préparer un autre tournoi.';
+    if (!SAOSync.canEdit) {
+      document.body.classList.add('readonly');
+      const ban = document.createElement('div');
+      ban.className = 'readonly-banner';
+      ban.textContent = 'Lecture seule : ce lien ne contient pas la clé d\'admin. Ouvre le lien du panneau complet (avec #key=…) pour pouvoir modifier l\'overlay.';
+      $('main.grid').before(ban);
+    }
+    // Retenir cet overlay pour la page d'accueil (« Mes overlays »)
+    const remember = (name) => {
+      try {
+        const list = JSON.parse(localStorage.getItem('sao-rooms') || '[]').filter((r) => r.room !== SAOSync.room);
+        list.unshift({ room: SAOSync.room, name: name || '', admin: !!SAOSync.key, at: Date.now() });
+        localStorage.setItem('sao-rooms', JSON.stringify(list.slice(0, 20)));
+      } catch (e) { /* stockage indisponible */ }
+    };
+    let rememberedName = null;
+    SAOSync.on('state', (st) => {
+      const name = (st.event && st.event.name) || '';
+      if (name !== rememberedName) { rememberedName = name; remember(name); }
+    });
+  }
   function fallbackCopy(text, done) {
     const ta = document.createElement('textarea');
     ta.value = text; document.body.appendChild(ta); ta.select();
@@ -434,7 +471,11 @@
       $$('#sndList [data-snd-file], #sndList [data-snd-del]').forEach((el) => { (el.closest('label') || el).classList.add('disabled'); });
       $('#sndHint').innerHTML = 'Mode sans serveur : copie tes fichiers dans le dossier <code>sounds/</code> (ex. <code>open.mp3</code>) puis recharge la page. Lance <code>start.bat</code> pour pouvoir les importer d\'ici.';
     }
+    if (SAOSync.cloud) {
+      $('#sndHint').textContent = 'Glisse un fichier audio (mp3, ogg, wav, m4a, 5 Mo max) sur une ligne ou clique sur « Importer » : il est envoyé en ligne et joué par l\'overlay, où qu\'il tourne. Sans fichier, un son synthétisé de remplacement est joué.';
+    }
   })();
+  const SOUND_MAX = SAOSync.cloud ? 5 : 10; // Mo
 
   function renderSoundStatus(stat) {
     SAOSfx.SLOTS.forEach(({ key }) => {
@@ -454,9 +495,9 @@
     if (SAOSync.local) { uiToast('Lance start.bat pour importer des sons depuis le panneau'); return; }
     const ext = (file.name.split('.').pop() || '').toLowerCase();
     if (!SAOSfx.EXTS.includes(ext)) { uiToast('Format non pris en charge (mp3, ogg, wav, m4a)'); return; }
-    if (file.size > 10 * 1024 * 1024) { uiToast('Fichier trop lourd (10 Mo max)'); return; }
+    if (file.size > SOUND_MAX * 1024 * 1024) { uiToast(`Fichier trop lourd (${SOUND_MAX} Mo max)`); return; }
     uiToast('Import de ' + file.name + '…');
-    fetch(`api/sounds/${slot}?ext=${ext}`, { method: 'PUT', body: file })
+    fetch(`api/sounds/${slot}?ext=${ext}&name=${encodeURIComponent(file.name)}`, { method: 'PUT', body: file, headers: SAOSync.authHeaders() })
       .then((r) => r.json().catch(() => { throw new Error('redémarre le serveur (start.bat) pour activer cette fonction'); }))
       .then((j) => { if (!j.ok) throw new Error(j.error); SAOSfx.setFiles(j.files); uiToast('Son importé : ' + slot); })
       .catch((e) => uiToast('Import impossible : ' + e.message));
@@ -468,7 +509,7 @@
     const d = e.target.closest('[data-snd-del]');
     if (d) {
       const slot = d.dataset.sndDel;
-      fetch(`api/sounds/${slot}`, { method: 'DELETE' })
+      fetch(`api/sounds/${slot}`, { method: 'DELETE', headers: SAOSync.authHeaders() })
         .then((r) => r.json())
         .then((j) => { if (!j.ok) throw new Error(j.error); SAOSfx.setFiles(j.files); uiToast('Retour au son synthétisé : ' + slot); })
         .catch(() => uiToast('Suppression impossible'));
